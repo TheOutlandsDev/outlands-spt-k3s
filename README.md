@@ -6,6 +6,10 @@ A reproducible migration pattern for a legally acquired SPT installation and Fik
 
 ## Architecture
 
+![Outlands Dev Lab logical hosting architecture](docs/architecture.svg)
+
+The visual is a public-safe logical reference, not a diagram of the live network. The text diagram below is an accessible description of the same architecture.
+
 ```mermaid
 flowchart LR
     P[Authorized players] -->|Verified TLS/TCP route| B
@@ -42,6 +46,10 @@ Kubernetes schedules separate workloads across machines; it does not transparent
 - No secrets embedded in YAML, Git history, screenshots, logs, or images. Set up secrets using the cluster's authorized secret-management mechanism and restrict access.
 
 ## Example manifests
+
+![Outlands Dev Lab staged K3s migration workflow](docs/migration-workflow.svg)
+
+See the [public hosting and OPSEC guide](OPSEC.md) for what belongs in public documentation versus a private deployment.
 
 The files under [examples/](examples/) are deliberately inert: both deployments start at zero replicas, use Recreate, select separate operator-labeled storage nodes, and expose only an internal backend ClusterIP service. They use non-resolving example image references and sample paths. **Do not apply unchanged.** They describe a locally owned image contract, not upstream environment variables or a ready-made container. Adapt mount paths, identity, commands, user/group, readiness checks, resource requests and exact ports to your actual image. Do not disable security settings simply to get a Pod to start.
 
