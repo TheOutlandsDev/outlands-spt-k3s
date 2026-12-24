@@ -1,0 +1,300 @@
+{
+  "apiVersion": "v1",
+  "kind": "List",
+  "items": [
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "spt-backend",
+        "namespace": "spt-example"
+      },
+      "spec": {
+        "replicas": 0,
+        "strategy": {
+          "type": "Recreate"
+        },
+        "selector": {
+          "matchLabels": {
+            "app.kubernetes.io/name": "spt-backend",
+            "app.kubernetes.io/part-of": "spt-example"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app.kubernetes.io/name": "spt-backend",
+              "app.kubernetes.io/part-of": "spt-example"
+            }
+          },
+          "spec": {
+            "automountServiceAccountToken": false,
+            "hostNetwork": false,
+            "nodeSelector": {
+              "hosting.example.net/spt-backend": "true"
+            },
+            "terminationGracePeriodSeconds": 60,
+            "securityContext": {
+              "runAsNonRoot": true,
+              "runAsUser": 1000,
+              "runAsGroup": 1000,
+              "seccompProfile": {
+                "type": "RuntimeDefault"
+              }
+            },
+            "containers": [
+              {
+                "name": "spt-backend",
+                "image": "registry.example.invalid/spt/backend:replace-me",
+                "imagePullPolicy": "IfNotPresent",
+                "securityContext": {
+                  "allowPrivilegeEscalation": false,
+                  "capabilities": {
+                    "drop": [
+                      "ALL"
+                    ]
+                  }
+                },
+                "resources": {
+                  "requests": {
+                    "cpu": "1",
+                    "memory": "2Gi"
+                  }
+                },
+                "volumeMounts": [
+                  {
+                    "name": "runtime",
+                    "mountPath": "/opt/example-spt/runtime",
+                    "readOnly": true
+                  },
+                  {
+                    "name": "profiles",
+                    "mountPath": "/var/lib/example-spt/state",
+                    "readOnly": false
+                  },
+                  {
+                    "name": "lock",
+                    "mountPath": "/run/example-spt-locks",
+                    "readOnly": false
+                  }
+                ],
+                "env": [
+                  {
+                    "name": "EXAMPLE_RUNTIME_DIR",
+                    "value": "/opt/example-spt/runtime"
+                  },
+                  {
+                    "name": "EXAMPLE_STATE_DIR",
+                    "value": "/var/lib/example-spt/state"
+                  },
+                  {
+                    "name": "EXAMPLE_LOCK_DIR",
+                    "value": "/run/example-spt-locks"
+                  }
+                ],
+                "ports": [
+                  {
+                    "name": "backend",
+                    "containerPort": 6969,
+                    "protocol": "TCP"
+                  }
+                ],
+                "readinessProbe": {
+                  "tcpSocket": {
+                    "port": "backend"
+                  },
+                  "periodSeconds": 10
+                }
+              }
+            ],
+            "volumes": [
+              {
+                "name": "runtime",
+                "hostPath": {
+                  "path": "/srv/example-spt/backend-runtime",
+                  "type": "Directory"
+                }
+              },
+              {
+                "name": "profiles",
+                "hostPath": {
+                  "path": "/srv/example-spt/backend-state",
+                  "type": "Directory"
+                }
+              },
+              {
+                "name": "lock",
+                "hostPath": {
+                  "path": "/srv/example-spt/backend-locks",
+                  "type": "Directory"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "fika-headless",
+        "namespace": "spt-example"
+      },
+      "spec": {
+        "replicas": 0,
+        "strategy": {
+          "type": "Recreate"
+        },
+        "selector": {
+          "matchLabels": {
+            "app.kubernetes.io/name": "fika-headless",
+            "app.kubernetes.io/part-of": "spt-example"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app.kubernetes.io/name": "fika-headless",
+              "app.kubernetes.io/part-of": "spt-example"
+            }
+          },
+          "spec": {
+            "automountServiceAccountToken": false,
+            "hostNetwork": false,
+            "nodeSelector": {
+              "hosting.example.net/fika-worker": "true"
+            },
+            "terminationGracePeriodSeconds": 60,
+            "securityContext": {
+              "runAsNonRoot": true,
+              "runAsUser": 1000,
+              "runAsGroup": 1000,
+              "seccompProfile": {
+                "type": "RuntimeDefault"
+              }
+            },
+            "containers": [
+              {
+                "name": "fika-headless",
+                "image": "registry.example.invalid/spt/fika-headless:replace-me",
+                "imagePullPolicy": "IfNotPresent",
+                "securityContext": {
+                  "allowPrivilegeEscalation": false,
+                  "capabilities": {
+                    "drop": [
+                      "ALL"
+                    ]
+                  }
+                },
+                "resources": {
+                  "requests": {
+                    "cpu": "2",
+                    "memory": "4Gi"
+                  }
+                },
+                "volumeMounts": [
+                  {
+                    "name": "client-assets",
+                    "mountPath": "/opt/example-fika/client",
+                    "readOnly": true
+                  },
+                  {
+                    "name": "prefix",
+                    "mountPath": "/var/lib/example-fika/prefix",
+                    "readOnly": false
+                  },
+                  {
+                    "name": "worker-state",
+                    "mountPath": "/var/lib/example-fika/state",
+                    "readOnly": false
+                  },
+                  {
+                    "name": "lock",
+                    "mountPath": "/run/example-fika-locks",
+                    "readOnly": false
+                  }
+                ],
+                "env": [
+                  {
+                    "name": "EXAMPLE_CLIENT_DIR",
+                    "value": "/opt/example-fika/client"
+                  },
+                  {
+                    "name": "EXAMPLE_PREFIX_DIR",
+                    "value": "/var/lib/example-fika/prefix"
+                  },
+                  {
+                    "name": "EXAMPLE_STATE_DIR",
+                    "value": "/var/lib/example-fika/state"
+                  },
+                  {
+                    "name": "EXAMPLE_LOCK_DIR",
+                    "value": "/run/example-fika-locks"
+                  },
+                  {
+                    "name": "EXAMPLE_BACKEND_URL",
+                    "value": "https://spt-backend.spt-example.svc.cluster.local:6969"
+                  }
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "name": "client-assets",
+                "hostPath": {
+                  "path": "/srv/example-spt/fika-client",
+                  "type": "Directory"
+                }
+              },
+              {
+                "name": "prefix",
+                "hostPath": {
+                  "path": "/srv/example-spt/fika-prefix",
+                  "type": "Directory"
+                }
+              },
+              {
+                "name": "worker-state",
+                "hostPath": {
+                  "path": "/srv/example-spt/fika-state",
+                  "type": "Directory"
+                }
+              },
+              {
+                "name": "lock",
+                "hostPath": {
+                  "path": "/srv/example-spt/fika-locks",
+                  "type": "Directory"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {
+        "name": "spt-backend",
+        "namespace": "spt-example"
+      },
+      "spec": {
+        "type": "ClusterIP",
+        "selector": {
+          "app.kubernetes.io/name": "spt-backend",
+          "app.kubernetes.io/part-of": "spt-example"
+        },
+        "ports": [
+          {
+            "name": "backend",
+            "port": 6969,
+            "targetPort": "backend",
+            "protocol": "TCP"
+          }
+        ]
+      }
+    }
+  ]
+}

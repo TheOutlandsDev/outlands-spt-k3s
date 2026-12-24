@@ -1,0 +1,19 @@
+# Keep real deployments and credentials local.
+reviewed-*.json
+*.local.json
+*.local.yaml
+*.local.yml
+.env
+.env.*
+*.key
+*.pem
+kubeconfig*
+secrets/
+runtime/
+profiles/
+backups/
+game-data/
+worker-state/
+prefix/
+logs/
+__pycache__/
