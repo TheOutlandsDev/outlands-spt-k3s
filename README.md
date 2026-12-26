@@ -63,6 +63,8 @@ The checker looks for safe example invariants and validates JSON decoding. It do
 
 ## Further reading
 
+- [Blueprint fleet and K3s starting points](https://github.com/TheOutlandsDev/outlands-private-workspace-blueprint/blob/main/docs/START-HERE.md#learn-the-k3s-setup)
+- [DayZ on K3s](https://github.com/TheOutlandsDev/outlands-dayz-k3s/blob/main/README.md) for a single-writer workload with persistent local storage and a rollback playbook
 - [Kubernetes Deployments](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/)
 - [Kubernetes storage volumes and hostPath](https://kubernetes.io/docs/concepts/storage/volumes/#hostpath)
 - [Kubernetes Services](https://kubernetes.io/docs/concepts/services-networking/service/)
