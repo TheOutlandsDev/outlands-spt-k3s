@@ -12,6 +12,54 @@ A game that runs in Docker may behave differently under containerd/K3s. Native r
 
 Use a bounded one-shot scratch workload, separate state, no production listeners and no player admission; keep the working original service available outside the trial where possible. Compare against a known working configuration with only one controlled change at a time. Inspect sanitized diagnostics and obtain maintainer guidance using reproducible information. Retire finished probes and verify their mounts are detached before another trial. Preserve isolation and recoverability. Do not weaken container security globally or deploy privileged Pods as a generic crash remedy.
 
+## Guarded application and asset updates
+
+Separate auxiliary dashboard releases from game-content updates. A healthy
+dashboard does not prove game readiness. If a non-root image serves static
+assets, verify the serving identity can read each expected file and traverse
+its directories. Pin build inputs and set explicit read permissions for the
+reviewed public/static assets only. For example, a Dockerfile can use
+`COPY --chmod=0644` for an explicitly enumerated set of non-secret assets;
+do not broadly change permissions or weaken the unprivileged runtime. Test
+both the served pages and authenticated API routes from an authorized client.
+
+For a game update, use a versioned manifest with exact prior/candidate file
+sets and full SHA-256 digests. Validate canonical digest syntax (64 hexadecimal
+characters, optionally prefixed by `sha256:` where the contract permits it)
+and compare the full expected identity. If a dependency identity changes,
+recheck it against the reviewed scope rather than suppressing the guard.
+
+Keep player admission held and use a durable phase record:
+
+```mermaid
+flowchart LR
+    B[Verified backup] --> D[Drain writers]
+    D --> Q[Confirm quiescence]
+    Q --> I[Install exact candidate]
+    I --> S[Start in reviewed order]
+    S --> V[Verify runtime and save]
+    V --> A[Separate acceptance]
+    S -->|Failure| H[Hold and inspect]
+    H --> R[Guarded recovery]
+    R -->|Verified prior identity| V
+    R -->|Incomplete or uncertain| H
+```
+
+Do not equate a dry-run, successful checksum check, installed candidate file
+or Ready Pod with completed release. An interrupted restore is an unresolved
+state: retain the phase and evidence, confirm no unintended writers, verify
+the exact restored file and process identities, and reopen admission only
+after positive functional and persistence checks. A prior version running
+successfully is rollback acceptance, not candidate acceptance. Capture startup confirmations against the exact current Pod identity and keep
+that evidence separate from a moving log tail. A fixed last-N-lines check can
+miss an early startup marker on an otherwise healthy workload. Recheck with a
+bounded complete current-container log, reject incomplete evidence, and retain
+only sanitized outcomes.
+
+Keep release
+artifacts and public checksums independent until the new release passes its
+own acceptance gates. No generic example here automates these operations.
+
 ## Observability and scheduling
 
 Monitor the backend and each worker individually:
